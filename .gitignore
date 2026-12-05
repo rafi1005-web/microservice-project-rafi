@@ -27,3 +27,7 @@ Homestead.yaml
 Thumbs.db
 venv/
 **/venv/
+
+*.bak
+*.bak2
+ecommerce-ui/src-backup/
