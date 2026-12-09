@@ -1,0 +1,147 @@
+services:
+  product-service:
+    build:
+      context: ./product-service
+      dockerfile: Dockerfile
+    environment:
+      - DB_HOST=product-db
+      - DB_USER=appuser
+      - DB_PASSWORD=apppassword
+      - DB_NAME=productdb
+    depends_on:
+      product-db:
+        condition: service_healthy
+
+  product-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=productdb
+      - MYSQL_USER=appuser
+      - MYSQL_PASSWORD=apppassword
+      - MYSQL_ROOT_PASSWORD=rootpassword
+    volumes:
+      - product-db-data:/var/lib/mysql
+      - ./product-service/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--user=root", "--password=rootpassword"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 5s
+
+  cart-service:
+    build: ./cart-service
+    environment:
+      - APP_KEY=base64:qwWL7ny4RGItK6NlxLUU7JUrj2UBBJui83NMjFMceWU=
+      - DB_CONNECTION=pgsql
+      - DB_HOST=cart-db
+      - DB_PORT=5432
+      - DB_DATABASE=cartdb
+      - DB_USERNAME=appuser
+      - DB_PASSWORD=apppassword
+      - PRODUCT_SERVICE_URL=http://product-service:3000
+      - LOG_CHANNEL=stderr
+    depends_on:
+      cart-db:
+        condition: service_healthy
+    restart: on-failure
+
+  cart-db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=cartdb
+      - POSTGRES_USER=appuser
+      - POSTGRES_PASSWORD=apppassword
+    volumes:
+      - cart-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U appuser -d cartdb"]
+      interval: 10s
+      retries: 5
+      timeout: 5s
+
+  review-service:
+    build:
+      context: ./review-service
+      dockerfile: Dockerfile
+    environment:
+      - MONGO_URI=mongodb://review-db:27017/
+      - MONGO_DB_NAME=reviewdb
+      - PRODUCT_SERVICE_URL=http://product-service:3000
+      - PORT=3002
+      - HOST=0.0.0.0
+      - FLASK_DEBUG=1
+    depends_on:
+      - review-db
+
+  review-db:
+    image: mongo:7
+    volumes:
+      - review-db-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+      start_period: 10s
+      timeout: 5s
+
+  order-service:
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile
+    environment:
+      - APP_NAME=order-service
+      - APP_ENV=local
+      - APP_KEY=base64:qwWL7ny4RGItK6NlxLUU7JUrj2UBBJui83NMjFMceWU=
+      - APP_DEBUG=false
+      - DB_CONNECTION=mysql
+      - DB_HOST=order-db
+      - DB_PORT=3306
+      - DB_DATABASE=orderdb
+      - DB_USERNAME=appuser
+      - DB_PASSWORD=apppassword
+      - PRODUCT_SERVICE_URL=http://product-service:3000
+      - CART_SERVICE_URL=http://cart-service:3001
+      - HTTP_TIMEOUT=5
+      - LOG_CHANNEL=stderr
+    depends_on:
+      order-db:
+        condition: service_healthy
+    restart: on-failure
+
+  order-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=orderdb
+      - MYSQL_USER=appuser
+      - MYSQL_PASSWORD=apppassword
+      - MYSQL_ROOT_PASSWORD=rootpassword
+    volumes:
+      - order-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--user=root", "--password=rootpassword"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 5s
+
+  gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      PRODUCT_URL: http://product-service:3000
+      CART_URL: http://cart-service:3001
+      REVIEW_URL: http://review-service:3002
+      ORDER_URL: http://order-service:3003
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET belum diisi di file .env}
+    depends_on:
+      - product-service
+      - cart-service
+      - review-service
+
+volumes:
+  product-db-data:
+  cart-db-data:
+  review-db-data:
+  order-db-data:
