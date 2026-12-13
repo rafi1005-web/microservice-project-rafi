@@ -126,7 +126,7 @@ services:
       timeout: 5s
 
   gateway:
-    build: ./gateway
+    build: ./api-gateway
     ports:
       - "8080:8080"
     environment:
