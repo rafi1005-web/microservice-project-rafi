@@ -30,4 +30,5 @@ venv/
 
 *.bak
 *.bak2
+dist/
 ecommerce-ui/src-backup/
