@@ -6,7 +6,8 @@
     "scripts":  {
                     "test":  "node --test \"test/*.test.js\"",
                     "start":  "node --env-file=.env index.js",
-                    "stubs":  "node tools/stubs.js"
+                    "stubs":  "node tools/stubs.js",
+                    "monitor":  "node --env-file=.env tools/monitor.js"
                 },
     "keywords":  [
 
