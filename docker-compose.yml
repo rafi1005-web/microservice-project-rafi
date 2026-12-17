@@ -30,7 +30,9 @@ services:
       timeout: 5s
 
   cart-service:
-    build: ./cart-service
+    build:
+      context: ./cart-service
+      dockerfile: Dockerfile
     environment:
       - APP_KEY=base64:qwWL7ny4RGItK6NlxLUU7JUrj2UBBJui83NMjFMceWU=
       - DB_CONNECTION=pgsql
@@ -126,7 +128,9 @@ services:
       timeout: 5s
 
   gateway:
-    build: ./api-gateway
+    build:
+      context: ./api-gateway/gateway
+      dockerfile: Dockerfile
     ports:
       - "8080:8080"
     environment:
