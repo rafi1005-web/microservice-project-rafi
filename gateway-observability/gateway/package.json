@@ -1,0 +1,22 @@
+{
+  "name": "gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API Gateway e-commerce microservices dengan observability (log terstruktur, request ID, metrics, monitor)",
+  "scripts": {
+    "start": "node --env-file=.env index.js",
+    "test": "node --test \"test/*.test.js\"",
+    "stubs": "node tools/stubs.js",
+    "monitor": "node --env-file=.env tools/monitor.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "http-proxy-middleware": "^3.0.5",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

@@ -1,0 +1,7 @@
+Di ProductClient dari panduan sebelumnya, tambahkan satu baris withHeaders:
+
+    // ID request ikut ke product-service. Kosong kalau tidak sedang melayani request.
+    ->withHeaders(array_filter(['X-Request-Id' => request()->attributes->get('request_id')]))
+
+Catatan: formatter JSON bawaan Monolog menaruh field tambahan di dalam "context",
+jadi requestId ada di context.requestId dan nama level di level_name.
